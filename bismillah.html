@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nasi Goreng Padang — Warung Padangku</title>
+  <meta name="description" content="Nasi Goreng Padang asli, pedas, dan penuh rempah. Pesan sekarang!" />
+  <style>
+    :root{
+      --padang-yellow:#FFD54A; /* kuning */
+      --padang-white:#FFFFFF; /* putih */
+      --padang-black:#0f0c0c; /* hitam */
+      --accent:#D84315; /* warna sambal/aksen */
+      --card-shadow: 0 8px 24px rgba(11,11,11,0.12);
+      --glass: rgba(255,255,255,0.9);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      --transition: 260ms cubic-bezier(.2,.9,.3,1);
+    }
+
+    html {
+       scroll-behavior: smooth;
+    }
+
+    /* Dark mode vars */
+    :root[data-theme="dark"]{
+      --padang-white:#0f1112;
+      --padang-black:#fff;
+      --glass: rgba(17,17,17,0.85);
+    }
+
+    /* Gradient background kuning -> putih -> hitam (khas Padang) */
+    body{
+      margin:0;
+      min-height:100vh;
+      background: linear-gradient(180deg, var(--padang-yellow) 0%, var(--padang-white) 50%, var(--padang-black) 100%);
+      color:var(--padang-black);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      flex-direction:column;
+      transition: background var(--transition), color var(--transition);
+    }
+    header{
+      padding:12px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background:transparent;
+      position:sticky;
+      top:0;
+      z-index:60;
+      backdrop-filter: blur(4px);
+    }
+    .brand{
+      display:flex;gap:12px;align-items:center;font-weight:700;font-size:18px;
+    }
+    .logo{
+      width:48px;height:48px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+      box-shadow:var(--card-shadow);
+      background: white;
+      padding: 4px;
+    }
+    .logo img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+    }
+    nav a{margin-left:14px;text-decoration:none;color:inherit;font-weight:600;opacity:0.95}
+
+    main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px 120px}
+    .container{width:1100px;max-width:100%;}
+
+    .hero{
+      display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;margin-bottom:28px;
+      animation: fadeUp .5s ease both;
+    }
+    .hero-card{background:var(--glass);padding:28px;border-radius:18px;box-shadow:var(--card-shadow)}
+    .hero h1{margin:0 0 8px;font-size:34px}
+    .hero p{margin:0 0 16px;line-height:1.45}
+    .cta{display:inline-block;padding:12px 18px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;transition:transform var(--transition)}
+    .cta:hover{transform:translateY(-3px)}
+
+    .dish-preview{background:linear-gradient(135deg, rgba(216,67,21,0.12), rgba(0,0,0,0.02));padding:18px;border-radius:12px;text-align:center}
+    .dish-preview img{width:100%;height:260px;object-fit:cover;border-radius:10px;display:block}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--padang-yellow);font-weight:700}
+
+    .controls{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+    .search{flex:1;display:flex;gap:8px;align-items:center}
+    .search input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #121010}
+
+    .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{background:var(--glass);padding:14px;border-radius:12px;box-shadow:var(--card-shadow);display:flex;gap:12px;align-items:center;transition:transform var(--transition), box-shadow var(--transition)}
+    .card:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(11,11,11,0.18)}
+    .card img{width:96px;height:72px;object-fit:cover;border-radius:8px}
+    .card h3{margin:0;font-size:16px}
+    .price{font-weight:800}
+    .desc{font-size:13px;color:#333;margin-top:6px}
+    .order-btn{margin-left:auto;background:var(--padang-black);color:var(--padang-white);border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+
+    footer{padding:18px 24px;text-align:center;font-size:13px;color:#111;background:transparent;position:relative;z-index:10}
+
+    /* cart sidebar */
+    .cart-btn{
+      position:fixed;right:18px;bottom:120px;background:var(--padang-black);color:var(--padang-white);padding:12px;border-radius:999px;box-shadow:0 14px 30px rgba(11,11,11,0.3);z-index:70;cursor:pointer;display:flex;gap:12px;align-items:center;
+    }
+    .cart-badge{background:var(--accent);color:#fff;padding:4px 8px;border-radius:999px;font-weight:800;font-size:13px}
+    .cart-side{position:fixed;right:18px;bottom:18px;width:360px;max-width:90%;background:var(--glass);border-radius:14px;box-shadow:0 30px 60px rgba(11,11,11,0.25);padding:14px;z-index:70;display:none;flex-direction:column;gap:8px}
+    .cart-item{display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px;background:rgba(0,0,0,0.03)}
+    .cart-item h4{margin:0;font-size:14px}
+    .cart-totals{display:flex;justify-content:space-between;font-weight:800;padding-top:6px;border-top:1px dashed rgba(0,0,0,0.06)}
+    .small{font-size:12px;opacity:0.8}
+
+    /* floating whatsapp */
+    .wa-float{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:999px;background:#25D366;display:grid;place-items:center;color:#fff;box-shadow:0 18px 36px rgba(37,211,102,0.18);z-index:80;cursor:pointer}
+
+    /* toast */
+    .toast-wrap{position:fixed;left:50%;transform:translateX(-50%);top:24px;z-index:90;display:flex;flex-direction:column;gap:8px}
+    .toast{padding:10px 14px;border-radius:8px;background:rgba(11,11,11,0.9);color:#fff;box-shadow:0 10px 30px rgba(11,11,11,0.25);opacity:0;transform:translateY(-6px);animation:toastIn .36s forwards}
+
+    /* rating */
+    .rating{display:flex;gap:6px;align-items:center}
+    .star{cursor:pointer;font-size:18px}
+
+    /* admin mini */
+    .admin-widget{position:fixed;left:18px;bottom:18px;background:var(--glass);padding:10px;border-radius:10px;box-shadow:0 18px 36px rgba(11,11,11,0.12);z-index:70}
+
+    /* animations */
+    @keyframes toastIn{to{opacity:1;transform:none}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+    /* responsive */
+    @media (max-width:960px){
+      .hero{grid-template-columns:1fr}
+      .menu-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:560px){
+      .menu-grid{grid-template-columns:1fr}
+      .card img{display:none}
+      header{padding:12px}
+      .cart-side{right:12px;left:12px;width:auto}
+    }
+
+    /* small helpers */
+    .muted{opacity:0.75}
+    .btn-small{padding:6px 8px;border-radius:8px;border:none;cursor:pointer}
+    .pill{padding:6px 10px;border-radius:999px;background:rgba(0,0,0,0.06);font-weight:700}
+
+    /* loader */
+    .loader{border:4px solid rgba(0,0,0,0.06);border-left-color:var(--accent);border-radius:50%;width:28px;height:28px;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    
+    /* Payment Modal */
+    .payment-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    
+    .payment-modal.active {
+      display: flex;
+    }
+    
+    .payment-content {
+      background: var(--glass);
+      padding: 24px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: var(--card-shadow);
+    }
+    
+    .payment-methods {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+    
+    .payment-method {
+      padding: 16px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: center;
+    }
+    
+    .payment-method:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    
+    .payment-method.selected {
+      border-color: var(--accent);
+      background: rgba(216, 67, 21, 0.1);
+    }
+    
+    .payment-method i {
+      font-size: 24px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    
+    .confirm-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: transform var(--transition);
+    }
+    
+    .confirm-btn:hover {
+      transform: translateY(-2px);
+    }
+    
+    .payment-details {
+      background: rgba(0,0,0,0.03);
+      padding: 16px;
+      border-radius: 10px;
+      margin: 16px 0;
+    }
+    
+    .payment-instruction {
+      font-size: 14px;
+      color: #666;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+    
+    .cod-note {
+      background: rgba(255, 213, 74, 0.2);
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    
+    .qris-container {
+      text-align: center;
+      margin: 16px 0;
+    }
+    
+    .qris-image {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #eee;
+      background: white;
+      padding: 10px;
+    }
+    
+    .qris-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    
+    .qris-instruction {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+  </style>
+
+  <!-- MidTrans -->
+  <script type="text/javascript"
+    src="https://app.stg.midtrans.com/snap/snap.js"
+    data-client-key="Mid-client-Gmpvy3TOl2Gn31if"></script>
+</head>
+
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">
+      <!-- Ganti dengan URL gambar logo Anda -->
+      <img src="Logo Gorpade Nasi Goreng Padang.png" alt="Logo Warung Padangku" id="brandLogo">
+    </div>
+    <div>
+      Warung Padangku<br/>
+      <small style="font-weight:600;opacity:0.85">
+        Nasi Goreng Padang &amp; Lauk Tradisional
+      </small>
+    </div>
+  </div>
+
+  <nav>
+    <a href="#menu">Menu</a>
+    <a href="#about">Tentang</a>
+    <a href="#contact">Kontak</a>
+    <button id="toggleTheme" class="btn-small" title="Toggle theme" style="margin-left:12px">🌙</button>
+  </nav>
+</header>
+
+<div style="width:100%;display:flex;justify-content:center;position:sticky;top:72px;z-index:50;padding:8px 12px;background:transparent">
+  <div class="container" style="display:flex;gap:12px;align-items:center;">
+    <div class="search" style="flex:1">
+      <input id="searchInput" placeholder="Cari menu... contoh: rendang, vegetarian, spesial..." />
+      <select id="filterCategory" style="padding:8px;border-radius:8px;border:1px solid #ddd;margin-left:8px">
+        <option value="">Semua</option>
+        <option value="pedas">Pilihan Pedas</option>
+        <option value="vegetarian">Vegetarian</option>
+        <option value="paket">Paket</option>
+      </select>
+      <input id="minPrice" type="number" placeholder="Min harga" style="width:110px;padding:8px;border-radius:8px;border:1px solid #ddd;margin-left:8px"/>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="pill small" id="ratingSummary">⭐ 0.0 (0)</div>
+      <button id="openDashboard" class="btn-small">Admin</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <span class="badge">Asli Padang • Pedas Banget</span>
+        <h1>Nasi Goreng Padang — Rasa yang Bikin Kangen</h1>
+        <p>Racikan bumbu rempah khas Padang, nasi goreng dicampur sambal lado, daging suwir, dan taburan bawang goreng. Pilihan paket hemat dan keluarga.</p>
+        <a class="cta" id="order-quick">Pesan Sekarang</a>
+
+        <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
+          <div style="background:rgba(11,11,11,0.06);padding:8px 10px;border-radius:10px">Antar Cepat</div>
+          <div style="background:rgba(216,67,21,0.06);padding:8px 10px;border-radius:10px">Paket Hemat</div>
+          <div style="background:rgba(255,213,74,0.06);padding:8px 10px;border-radius:10px">Pilihan Pedas</div>
+        </div>
+      </div>
+
+      <aside class="dish-preview">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <strong>Menu Unggulan</strong>
+          <small style="opacity:0.8">#1 Pilihan</small>
+        </div>
+        <div id="gallery" style="position:relative">
+          <img id="galleryImg" src="https://images.unsplash.com/photo-1604908177522-6f6e6d2f9f69?auto=format&fit=crop&w=800&q=60" alt="Nasi Goreng Padang" style="border-radius:10px;width:100%;height:260px;object-fit:cover"/>
+          <div style="position:absolute;left:10px;bottom:10px;display:flex;gap:8px">
+            <button class="btn-small" onclick="prevImage()">◀</button>
+            <button class="btn-small" onclick="nextImage()">▶</button>
+          </div>
+        </div>
+
+        <div style="margin-top:8px;font-weight:800">Nasi Goreng Rendang</div>
+        <div style="margin-top:6px;color:#333">Rp 25.000 <small style="font-weight:600;color:#666">/ porsi</small></div>
+      </aside>
+    </section>
+
+    <section id="menu">
+      <h2 style="margin:0 0 12px">Menu Kami</h2>
+      <div class="menu-grid" id="menuGrid">
+        <!-- cards generated by JS -->
+      </div>
+    </section>
+
+    <section id="about" style="margin-top:18px">
+      <h2>Tentang Kami</h2>
+      <p style="margin-top:8px;max-width:760px">Warung Padangku menyajikan nasi goreng bercita rasa Padang turun-temurun. Semua bahan dipilih segar, dan sambal dibuat harian untuk menjaga kualitas rasa.</p>
+    </section>
+
+    <section id="contact" style="margin-top:18px">
+      <h2>Kontak &amp; Lokasi</h2>
+      <p>Telepon / WhatsApp: <strong>0895-3358-70055</strong></p>
+      <p>Alamat: Jl. Wibawamukti 2 Jatiash Bekasi</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  &copy; <span id="year"></span> Warung Padangku — Dibuat dengan cinta &amp; cabe.
+</footer>
+
+<!-- CART button & sidebar -->
+<button class="cart-btn" id="cartToggle" title="Lihat keranjang">
+  🛒 <span class="cart-badge" id="cartCount">0</span>
+</button>
+<div class="cart-side" id="cartSide">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <strong>Keranjang</strong>
+    <button id="clearCart" class="btn-small">Kosongkan</button>
+  </div>
+  <div id="cartItems" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;max-height:300px;overflow:auto"></div>
+  <div class="cart-totals" style="margin-top:10px">
+    <div>Subtotal</div>
+    <div id="cartSubtotal">Rp 0</div>
+  </div>
+  <div class="cart-totals">
+    <div>Ongkir</div>
+    <div id="cartShipping">Rp 0</div>
+  </div>
+  <div class="cart-totals">
+    <div>Total</div>
+    <div id="cartTotal">Rp 0</div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button id="checkoutBtn" style="flex:1;padding:12px;background:var(--accent);color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer">Pesan Sekarang</button>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="payment-modal" id="paymentModal">
+  <div class="payment-content">
+    <h2 style="margin:0 0 20px">Pilih Metode Pembayaran</h2>
+    
+    <div class="payment-details">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span>Total Pesanan:</span>
+        <strong id="paymentTotal">Rp 0</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span>Ongkos Kirim:</span>
+        <span id="paymentShipping">Rp 0</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:18px">
+        <span>Total Pembayaran:</span>
+        <strong id="paymentGrandTotal">Rp 0</strong>
+      </div>
+    </div>
+
+    <div class="payment-methods">
+      <div class="payment-method" data-method="cod">
+        <div>💵</div>
+        <strong>Bayar di Tempat</strong>
+        <div class="payment-instruction">Bayar saat pesanan diterima</div>
+      </div>
+      
+      <div class="payment-method" data-method="transfer">
+        <div>🏦</div>
+        <strong>Transfer Bank</strong>
+        <div class="payment-instruction">Transfer ke rekening kami</div>
+      </div>
+      
+      <div class="payment-method" data-method="qris">
+        <div>📱</div>
+        <strong>QRIS</strong>
+        <div class="payment-instruction">Scan QR code</div>
+      </div>
+      
+      <div class="payment-method" data-method="ewallet">
+        <div>💳</div>
+        <strong>E-Wallet</strong>
+        <div class="payment-instruction">GoPay, OVO, Dana</div>
+      </div>
+    </div>
+
+    <div id="paymentInstructions" style="display:none">
+      <div class="cod-note">
+        <strong>📝 Catatan:</strong> Anda akan membayar pesanan ini saat makanan sudah diterima dan sesuai dengan pesanan.
+      </div>
+      
+      <div id="transferDetails" style="display:none;margin-top:16px">
+        <h4>Transfer ke:</h4>
+        <div style="background:white;padding:12px;border-radius:8px;margin-top:8px">
+          <div><strong>Bank BCA</strong></div>
+          <div>No. Rek: 1234-5678-9012</div>
+          <div>a.n. Warung Padangku</div>
+        </div>
+        <div style="background:white;padding:12px;border-radius:8px;margin-top:8px">
+          <div><strong>Bank BRI</strong></div>
+          <div>No. Rek: 9876-5432-1098</div>
+          <div>a.n. Warung Padangku</div>
+        </div>
+      </div>
+      
+      <div id="qrisDetails" style="display:none;margin-top:16px">
+        <div class="qris-container">
+          <h4>Scan QR Code</h4>
+          <div class="qris-image">
+            <!-- Ganti dengan foto QRIS Anda -->
+            <img src="QRIS.jpeg" alt="QRIS Warung Padangku" id="qrisImage">
+          </div>
+          <div class="qris-instruction">
+            <strong>Cara Pembayaran:</strong>
+            <ol style="margin:8px 0;padding-left:20px;text-align:left">
+              <li>Buka aplikasi mobile banking atau e-wallet Anda</li>
+              <li>Pilih menu "Scan QRIS" atau "Bayar dengan QR"</li>
+              <li>Arahkan kamera ke QR code di atas</li>
+              <li>Masukkan nominal pembayaran sesuai total pesanan</li>
+              <li>Konfirmasi pembayaran</li>
+            </ol>
+            <div style="background:#e8f5e9;padding:8px;border-radius:6px;margin-top:8px">
+              ⚠️ <strong>Pastikan nominal sesuai dengan total pesanan!</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="confirm-btn" id="confirmPayment">Konfirmasi Pembayaran</button>
+    <button class="btn-small" id="cancelPayment" style="width:100%;margin-top:8px;background:transparent;border:1px solid #ddd">Batal</button>
+  </div>
+</div>
+
+<!-- floating whatsapp -->
+<div class="wa-float" id="waQuick" title="Pesan cepat via WhatsApp">💬</div>
+
+<!-- toast -->
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script>
+  // ======== Data & initial ========
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const PHONE = '62895335870055'; 
+  const menuData = [
+    {id:1,name:'Nasi Goreng Rendang', price:25000, tag:'pedas', desc:'Rendang suwir, sambal lado, telur mata sapi', img:'https://images.unsplash.com/photo-1604908177522-6f6e6d2f9f69?auto=format&fit=crop&w=400&q=60'},
+    {id:2,name:'Nasi Goreng Ayam Pop', price:22000, tag:'pedas', desc:'Ayam pop suwir, sambal padang segar', img:'https://images.unsplash.com/photo-1525755662778-989d0524087e?auto=format&fit=crop&w=400&q=60'},
+    {id:3,name:'Nasi Goreng Ikan Asin', price:20000, tag:'pedas', desc:'Ikan asin khas padang, sambal ijo', img:'https://images.unsplash.com/photo-1543353071-087092ec3930?auto=format&fit=crop&w=400&q=60'},
+    {id:4,name:'Paket Hemat 2 Porsi', price:45000, tag:'paket', desc:'Dua porsi nasi goreng + sambal + kerupuk', img:'https://images.unsplash.com/photo-1604908554029-2a4a6f8b1a46?auto=format&fit=crop&w=400&q=60'},
+    {id:5,name:'Nasi Goreng Vegetarian', price:18000, tag:'vegetarian', desc:'Sayur segar, sambal lado tanpa ikan/ayam', img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=60'},
+    {id:6,name:'Nasi Goreng Spesial', price:30000, tag:'pedas', desc:'Daging, telur, sambal istimewa', img:'https://images.unsplash.com/photo-1511689989-0b2c3f7f0f6c?auto=format&fit=crop&w=400&q=60'},
+  ];
+
+  let cart = [];
+  let ordersToday = 0;
+  let selectedPaymentMethod = null;
+
+  // ======== Render menu ========
+  const menuGrid = document.getElementById('menuGrid');
+
+  function money(v){ return 'Rp ' + Number(v).toLocaleString(); }
+
+  function renderMenu(list){
+    menuGrid.innerHTML = '';
+    list.forEach(item=>{
+      const art = document.createElement('article');
+      art.className = 'card';
+      art.innerHTML = `
+        <img src="${item.img}" alt="${item.name}">
+        <div style="flex:1">
+          <h3>${item.name}</h3>
+          <div class="desc">${item.desc}</div>
+          <div style="margin-top:8px" class="price">${money(item.price)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <select data-id="${item.id}" class="spiceSelect" aria-label="spice">
+            <option value="0">Tanpa Sambal</option>
+            <option value="1">Pedas Ringan</option>
+            <option value="2" selected>Pedas</option>
+            <option value="3">Pedas 3</option>
+            <option value="4">Pedas 4</option>
+            <option value="5">Pedas 5</option>
+          </select>
+          <button class="order-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}">Pesan</button>
+        </div>
+      `;
+      menuGrid.appendChild(art);
+    });
+
+    document.querySelectorAll('.order-btn').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        const id = Number(btn.dataset.id);
+        const name = btn.dataset.name;
+        const price = Number(btn.dataset.price);
+        const parent = btn.closest('.card');
+        const spice = parent.querySelector('.spiceSelect')?.value || 2;
+        addToCart({id,name,price,qty:1,spice});
+        showToast('Ditambahkan ke keranjang: ' + name);
+      });
+    });
+  }
+
+  renderMenu(menuData);
+
+  // ======== Cart logic & UI ========
+  const cartToggle = document.getElementById('cartToggle');
+  const cartSide = document.getElementById('cartSide');
+  const cartCount = document.getElementById('cartCount');
+  const cartItemsEl = document.getElementById('cartItems');
+  const cartSubtotalEl = document.getElementById('cartSubtotal');
+  const cartShippingEl = document.getElementById('cartShipping');
+  const cartTotalEl = document.getElementById('cartTotal');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  const clearCartBtn = document.getElementById('clearCart');
+
+  function addToCart(item){
+    const found = cart.find(c=>c.id===item.id && c.spice==item.spice);
+    if(found){
+      found.qty += item.qty;
+    } else {
+      cart.push({...item});
+    }
+    renderCart();
+  }
+
+  function renderCart(){
+    cartItemsEl.innerHTML = '';
+    let subtotal = 0;
+    cart.forEach((it, idx)=>{
+      subtotal += it.price * it.qty;
+      const div = document.createElement('div');
+      div.className = 'cart-item';
+      div.innerHTML = `
+        <div style="width:56px;height:44px;border-radius:8px;overflow:hidden;flex-shrink:0">
+          <img src="${menuData.find(m=>m.id===it.id).img}" style="width:100%;height:100%;object-fit:cover" />
+        </div>
+        <div style="flex:1">
+          <h4>${it.name}</h4>
+          <div class="small">x${it.qty} • ${it.spice==0? 'Tanpa Sambal': 'Pedas lvl ' + it.spice}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:800">${money(it.price * it.qty)}</div>
+          <div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">
+            <button class="btn-small" data-action="dec" data-idx="${idx}">-</button>
+            <button class="btn-small" data-action="inc" data-idx="${idx}">+</button>
+            <button class="btn-small" data-action="del" data-idx="${idx}">🗑</button>
+          </div>
+        </div>
+      `;
+      cartItemsEl.appendChild(div);
+    });
+
+    const shipping = subtotal >= 50000 || subtotal==0 ? 0 : 10000;
+    const total = subtotal + shipping;
+    
+    cartSubtotalEl.textContent = money(subtotal);
+    cartShippingEl.textContent = money(shipping);
+    cartTotalEl.textContent = money(total);
+
+    cartCount.textContent = cart.reduce((a,b)=>a+b.qty,0);
+    
+    document.getElementById('paymentTotal').textContent = money(subtotal);
+    document.getElementById('paymentShipping').textContent = money(shipping);
+    document.getElementById('paymentGrandTotal').textContent = money(total);
+
+    cartItemsEl.querySelectorAll('[data-action]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const idx = Number(btn.dataset.idx);
+        const action = btn.dataset.action;
+        if(action==='inc') cart[idx].qty++;
+        else if(action==='dec'){ cart[idx].qty = Math.max(1, cart[idx].qty -1); }
+        else if(action==='del') cart.splice(idx,1);
+        renderCart();
+      });
+    });
+  }
+
+  cartToggle.addEventListener('click', ()=>{ 
+    cartSide.style.display = cartSide.style.display==='flex' ? 'none' : (cart.length? 'flex':'flex'); 
+  });
+
+  clearCartBtn.addEventListener('click', ()=>{ 
+    cart = []; 
+    renderCart(); 
+    showToast('Keranjang dikosongkan'); 
+  });
+
+  checkoutBtn.addEventListener('click', ()=>{ 
+    if(cart.length === 0) {
+      showToast('Keranjang kosong');
+      return;
+    }
+    openPaymentModal();
+  });
+
+  // ======== Payment Modal ========
+  const paymentModal = document.getElementById('paymentModal');
+  const paymentMethods = document.querySelectorAll('.payment-method');
+  const confirmPaymentBtn = document.getElementById('confirmPayment');
+  const cancelPaymentBtn = document.getElementById('cancelPayment');
+
+  function openPaymentModal() {
+    paymentModal.classList.add('active');
+    selectedPaymentMethod = null;
+    document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+    document.getElementById('paymentInstructions').style.display = 'none';
+  }
+
+  function closePaymentModal() {
+    paymentModal.classList.remove('active');
+  }
+
+  paymentMethods.forEach(method => {
+    method.addEventListener('click', () => {
+      selectedPaymentMethod = method.dataset.method;
+      document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+      method.classList.add('selected');
+      
+      document.getElementById('paymentInstructions').style.display = 'block';
+      document.getElementById('transferDetails').style.display = 'none';
+      document.getElementById('qrisDetails').style.display = 'none';
+      
+      if(selectedPaymentMethod === 'transfer') {
+        document.getElementById('transferDetails').style.display = 'block';
+      } else if(selectedPaymentMethod === 'qris') {
+        document.getElementById('qrisDetails').style.display = 'block';
+      }
+    });
+  });
+
+  confirmPaymentBtn.addEventListener('click', () => {
+    if(!selectedPaymentMethod) {
+      showToast('Pilih metode pembayaran terlebih dahulu');
+      return;
+    }
+    
+    closePaymentModal();
+    processPayment();
+  });
+
+  cancelPaymentBtn.addEventListener('click', closePaymentModal);
+
+  // ======== Payment Processing ========
+  function processPayment() {
+    const subtotal = cart.reduce((a,b)=>a+b.price*b.qty,0);
+    const shipping = subtotal >= 50000 || subtotal==0 ? 0 : 10000;
+    const total = subtotal + shipping;
+    
+    let paymentNote = '';
+    switch(selectedPaymentMethod) {
+      case 'cod':
+        paymentNote = 'Pembayaran akan dilakukan saat pesanan diterima (COD)';
+        break;
+      case 'transfer':
+        paymentNote = 'Silakan transfer ke rekening BCA: 1234-5678-9012 a.n. Warung Padangku';
+        break;
+      case 'qris':
+        paymentNote = 'Silakan scan QRIS yang ditampilkan untuk pembayaran';
+        break;
+      case 'ewallet':
+        paymentNote = 'Pembayaran via e-wallet (GoPay/OVO/Dana)';
+        break;
+    }
+    
+    // Create order summary
+    let summary = `*PESANAN BARU - WARUNG PADANGKU*\n\n`;
+    summary += `*Detail Pesanan:*\n`;
+    cart.forEach(c=>{
+      summary += `• ${c.qty}x ${c.name} (Pedas lvl ${c.spice}) - ${money(c.price*c.qty)}\n`;
+    });
+    summary += `\n*Rincian Pembayaran:*\n`;
+    summary += `Subtotal: ${money(subtotal)}\n`;
+    summary += `Ongkos Kirim: ${money(shipping)}\n`;
+    summary += `*Total: ${money(total)}*\n\n`;
+    summary += `*Metode Pembayaran:* ${selectedPaymentMethod.toUpperCase()}\n`;
+    summary += `${paymentNote}\n\n`;
+    summary += `Pesanan akan diproses setelah pembayaran dikonfirmasi.`;
+    
+    // Show confirmation
+    if(confirm(`Konfirmasi Pesanan:\n\n${summary}\n\nKirim pesanan via WhatsApp?`)) {
+      const waText = encodeURIComponent(summary);
+      window.open(`https://wa.me/${PHONE}?text=${waText}`, '_blank');
+      
+      // Simulate order processing
+      showToast('Pesanan diproses! Cek WhatsApp untuk konfirmasi.');
+      ordersToday++;
+      cart = [];
+      renderCart();
+      updateAdmin();
+    }
+  }
+
+  // ======== Toast notifications ========
+  const toastWrap = document.getElementById('toastWrap');
+  function showToast(text, duration=2200){
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = text;
+    toastWrap.appendChild(t);
+    setTimeout(()=>{ 
+      t.style.opacity=0; 
+      t.style.transform='translateY(-6px)'; 
+      setTimeout(()=>t.remove(),300); 
+    }, duration);
+  }
+
+  // ======== Floating WA quick action ========
+  document.getElementById('waQuick').addEventListener('click', ()=>{
+    const msg = encodeURIComponent('Halo, saya mau tanya menu & pemesanan.');
+    window.open(`https://wa.me/${PHONE}?text=${msg}`,'_blank');
+  });
+
+  // ======== Search & filter ========
+  const searchInput = document.getElementById('searchInput');
+  const filterCategory = document.getElementById('filterCategory');
+  const minPrice = document.getElementById('minPrice');
+
+  function applyFilters(){
+    const q = searchInput.value.toLowerCase().trim();
+    const cat = filterCategory.value;
+    const min = Number(minPrice.value) || 0;
+    const filtered = menuData.filter(m=>{
+      const matchQ = !q || m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q);
+      const matchCat = !cat || m.tag===cat;
+      const matchPrice = m.price >= min;
+      return matchQ && matchCat && matchPrice;
+    });
+    renderMenu(filtered);
+  }
+
+  searchInput.addEventListener('input', applyFilters);
+  filterCategory.addEventListener('change', applyFilters);
+  minPrice.addEventListener('input', applyFilters);
+
+  // ======== Gallery simple ========
+  const galleryImgs = [
+    'https://images.unsplash.com/photo-1604908177522-6f6e6d2f9f69?auto=format&fit=crop&w=800&q=60',
+    'https://images.unsplash.com/photo-1604908554029-2a4a6f8b1a46?auto=format&fit=crop&w=800&q=60',
+    'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=60'
+  ];
+  let galleryIndex = 0;
+  function nextImage(){ galleryIndex = (galleryIndex+1)%galleryImgs.length; document.getElementById('galleryImg').src = galleryImgs[galleryIndex]; }
+  function prevImage(){ galleryIndex = (galleryIndex-1+galleryImgs.length)%galleryImgs.length; document.getElementById('galleryImg').src = galleryImgs[galleryIndex]; }
+  setInterval(nextImage, 6000);
+
+  // ======== Admin widget & dashboard ========
+  const adminWidget = document.getElementById('adminWidget');
+  const openDashboard = document.getElementById('openDashboard');
+  const toggleAdmin = document.getElementById('toggleAdmin');
+  
+  openDashboard.addEventListener('click', ()=> {
+    adminWidget.style.display = adminWidget.style.display==='block' ? 'none' : 'block';
+  });
+  
+  toggleAdmin.addEventListener('click', ()=> {
+    alert(`Admin Dashboard\nPesanan hari ini: ${ordersToday}\nTotal item keranjang: ${cart.reduce((a,b)=>a + b.qty,0)}`);
+  });
+  
+  function updateAdmin(){ 
+    if(document.getElementById('adminOrders')) {
+      document.getElementById('adminOrders').textContent = 'Pesanan hari ini: ' + ordersToday; 
+    }
+  }
+
+  // ======== Theme toggle ========
+  const themeBtn = document.getElementById('toggleTheme');
+  themeBtn.addEventListener('click', ()=>{
+    const root = document.documentElement;
+    if(root.getAttribute('data-theme')==='dark'){
+      root.removeAttribute('data-theme');
+      themeBtn.textContent = '🌙';
+    } else {
+      root.setAttribute('data-theme','dark');
+      themeBtn.textContent = '☀️';
+    }
+  });
+
+  // ======== Quick order from hero ========
+  document.getElementById('order-quick').addEventListener('click', ()=>{
+    const item = menuData[0];
+    addToCart({...item, qty:1, spice:2});
+    showToast('Ditambahkan ke keranjang: ' + item.name);
+  });
+
+  // ======== Persistence ========
+  try {
+    const saved = JSON.parse(localStorage.getItem('padang_cart') || '[]');
+    if(Array.isArray(saved) && saved.length) { 
+      cart = saved; 
+      renderCart(); 
+    }
+  } catch(e){}
+
+  window.addEventListener('beforeunload', ()=> {
+    localStorage.setItem('padang_cart', JSON.stringify(cart));
+  });
+
+  // Initial render
+  renderCart();
+  updateAdmin();
+
+  // Expose functions for buttons
+  window.nextImage = nextImage;
+  window.prevImage = prevImage;
+</script>
+</body>
+</html>
